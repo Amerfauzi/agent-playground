@@ -1,3 +1,6 @@
+/// Prisma schema for TaskFlow platform
+/// Manages users, job listings, and proposals.
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -7,37 +10,66 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+/// Registered platform user
 model User {
+  /// Unique identifier (cuid)
   id        String     @id @default(cuid())
+  /// Email address (unique login identifier)
   email     String     @unique
+  /// Display name (optional)
   name      String?
+  /// Job listings owned by this user
   jobs      Job[]
+  /// Proposals submitted by this user
   proposals Proposal[]
+  /// Account creation timestamp
   createdAt DateTime   @default(now())
+  /// Last update timestamp
   updatedAt DateTime   @updatedAt
 }
 
+/// A job or task listing posted by a user
 model Job {
+  /// Unique identifier (cuid)
   id          String     @id @default(cuid())
+  /// Job title
   title       String
+  /// Detailed job description (optional)
   description String?
+  /// Current status: draft, open, in_progress, completed, cancelled
   status      String     @default("draft")
+  /// Reference to the owning user
   ownerId     String
+  /// Owner relation
   owner       User       @relation(fields: [ownerId], references: [id])
+  /// Proposals submitted for this job
   proposals   Proposal[]
+  /// Creation timestamp
   createdAt   DateTime   @default(now())
+  /// Last update timestamp
   updatedAt   DateTime   @updatedAt
 }
 
+/// A proposal submitted by a user for a specific job
 model Proposal {
+  /// Unique identifier (cuid)
   id        String   @id @default(cuid())
+  /// Summary of the proposed work
   summary   String
+  /// Proposed budget amount (optional)
   amount    Decimal?
+  /// Current status: pending, accepted, rejected, withdrawn
   status    String   @default("pending")
+  /// Reference to the proposing user
   userId    String
+  /// User relation
   user      User     @relation(fields: [userId], references: [id])
+  /// Reference to the target job
   jobId     String
+  /// Job relation
   job       Job      @relation(fields: [jobId], references: [id])
+  /// Creation timestamp
   createdAt DateTime @default(now())
+  /// Last update timestamp
   updatedAt DateTime @updatedAt
 }
